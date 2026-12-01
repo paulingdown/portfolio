@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paul Genesis Tabjan | 3D Environment & Prop Portfolio</title>
+
+  <!-- Brand Typography: Fraunces (Warm Display Serif) + Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Import Map for Three.js & GSAP -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "gsap": "https://unpkg.com/gsap@3.12.5/index.js"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-sky: #DCEEF2;
+      --surface-cream: #FAF3E8;
+      --surface-card: #FFFBF4;
+      --brand-terracotta: #8C583A;
+      --brand-terracotta-dark: #6E4229;
+      --brand-sage: #5E8C61;
+      --text-ink: #26211D;
+      --text-muted: #5C5248;
+      --border-warm: #E3D5C3;
+      --shadow-soft: 0 12px 32px rgba(38, 33, 29, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-sky);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Top Header & Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      pointer-events: none;
+    }
+
+    .brand-badge {
+      pointer-events: auto;
+      background: var(--surface-cream);
+      border: 1.5px solid var(--border-warm);
+      padding: 10px 18px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .brand-badge:hover {
+      transform: translateY(-2px);
+    }
+
+    .brand-logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--brand-terracotta);
+      color: var(--surface-cream);
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+    }
+
+    .brand-title h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      line-height: 1.1;
+      color: var(--text-ink);
+    }
+
+    .brand-title span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    nav {
+      pointer-events: auto;
+      background: var(--surface-cream);
+      border: 1.5px solid var(--border-warm);
+      padding: 6px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(140, 88, 58, 0.1);
+    }
+
+    .nav-btn.active {
+      background: var(--brand-terracotta);
+      color: var(--surface-cream);
+    }
+
+    /* Hero Positioning Pill (Landing Explore View) */
+    .hero-card {
+      position: fixed;
+      bottom: 24px;
+      left: 28px;
+      z-index: 9;
+      max-width: 400px;
+      background: rgba(250, 243, 232, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .hero-card.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand-sage);
+      margin-bottom: 6px;
+    }
+
+    .hero-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .hero-card p {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .hero-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--brand-terracotta);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 3D Floating Village Labels */
+    .village-label {
+      position: fixed;
+      z-index: 5;
+      transform: translate(-50%, -100%);
+      background: var(--surface-cream);
+      border: 2px solid var(--brand-terracotta);
+      color: var(--text-ink);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 0 6px 16px rgba(38, 33, 29, 0.16);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .village-label:hover {
+      background: var(--brand-terracotta);
+      color: var(--surface-cream);
+      transform: translate(-50%, -108%) scale(1.05);
+    }
+
+    /* Slide-over / Modal Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(38, 33, 29, 0.35);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      width: min(620px, 100vw);
+      height: 100%;
+      background: var(--surface-cream);
+      border-left: 2px solid var(--border-warm);
+      padding: 28px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-backdrop.open .drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid var(--border-warm);
+      padding-bottom: 14px;
+    }
+
+    .drawer-header h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.65rem;
+      color: var(--text-ink);
+    }
+
+    .drawer-subtitle {
+      font-size: 0.85rem;
+      color: var(--brand-terracotta);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .close-btn {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-warm);
+      color: var(--text-ink);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: var(--brand-terracotta);
+      color: var(--surface-cream);
+    }
+
+    .card-box {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card-box h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+      color: var(--brand-terracotta-dark);
+    }
+
+    .card-box p {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-ink);
+      margin-bottom: 10px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      background: rgba(94, 140, 97, 0.14);
+      color: #355938;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Project Grid & Detail View */
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .project-item {
+      background: var(--surface-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .project-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand-terracotta);
+    }
+
+    .project-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(140, 88, 58, 0.12);
+      color: var(--brand-terracotta);
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .project-badge.interactive-3d {
+      background: rgba(94, 140, 97, 0.18);
+      color: #2E5231;
+    }
+
+    .project-item h4 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+    }
+
+    .project-item p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .arrow-chip {
+      background: var(--surface-cream);
+      border: 1px solid var(--border-warm);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--brand-terracotta);
+      white-space: nowrap;
+    }
+
+    /* Embedded 3D Inspector / Media Stage inside Modal */
+    .media-stage {
+      width: 100%;
+      height: 290px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1E242B;
+      border: 1.5px solid var(--border-warm);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .viewer-controls {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 4;
+    }
+
+    .viewer-btn {
+      background: rgba(250, 243, 232, 0.92);
+      border: 1px solid var(--border-warm);
+      color: var(--text-ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .viewer-btn:hover {
+      background: var(--brand-terracotta);
+      color: var(--surface-cream);
+    }
+
+    .viewer-hint {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(38, 33, 29, 0.72);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .spec-block {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-warm);
+    }
+
+    .spec-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand-terracotta);
+      margin-bottom: 4px;
+    }
+
+    /* Contact Form */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-warm);
+      background: var(--surface-cream);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-ink);
+    }
+
+    .submit-btn {
+      background: var(--brand-terracotta);
+      color: var(--surface-cream);
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: var(--brand-terracotta-dark);
+    }
+
+    .back-btn {
+      align-self: flex-start;
+      background: transparent;
+      border: 1.5px solid var(--border-warm);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--text-ink);
+    }
+
+    .controls-footer {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      z-index: 9;
+      background: rgba(250, 243, 232, 0.9);
+      border: 1.5px solid var(--border-warm);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+      }
+      .hero-card {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+        padding: 14px;
+      }
+      .controls-footer {
+        display: none;
+      }
+      .drawer {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Diorama Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="brand-badge" onclick="focusZone('explore')">
+      <div class="brand-logo-mark">PG</div>
+      <div class="brand-title">
+        <h1>Paul Genesis Tabjan</h1>
+        <span>3D Environment & Prop Artist</span>
+      </div>
+    </div>
+
+    <nav aria-label="Primary Portfolio Navigation">
+      <button class="nav-btn active" id="nav-explore" onclick="focusZone('explore')">Explore</button>
+      <button class="nav-btn" id="nav-about" onclick="focusZone('about')">About Me</button>
+      <button class="nav-btn" id="nav-works" onclick="focusZone('works')">My Works</button>
+      <button class="nav-btn" id="nav-contact" onclick="focusZone('contact')">Contact</button>
+    </nav>
+  </header>
+
+  <!-- Floating 3D Village Sign Labels -->
+  <button class="village-label" id="label-about" onclick="focusZone('about')">🏕️ About Me Village</button>
+  <button class="village-label" id="label-works" onclick="focusZone('works')">🏛️ My Works Gallery</button>
+  <button class="village-label" id="label-contact" onclick="focusZone('contact')">📮 Contact Post Office</button>
+
+  <!-- Landing Positioning Card -->
+  <aside class="hero-card" id="hero-card">
+    <span class="hero-tag">3D Portfolio Diorama</span>
+    <h2>Atmospheric 3D Environments & Game-Ready Props</h2>
+    <p>Helping game studios bring memorable fantasy worlds to life through silhouette, volumetric lighting, and environmental storytelling in Blender.</p>
+    <div class="hero-hint">👆 Click any village sign or drag to orbit the islands</div>
+  </aside>
+
+  <div class="controls-footer">Drag to Orbit • Scroll to Zoom • Click a Village</div>
+
+  <!-- Content Drawer Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="drawer" id="drawer-content"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import gsap from 'gsap';
+
+    // =========================================================
+    // 1. PORTFOLIO CONTENT DATA (5 BLENDER PROJECTS + BRAND INFO)
+    // =========================================================
+    const PROJECTS = [
+      {
+        id: 'icecrown',
+        title: 'Icecrown Citadel: Frozen Throne Tribute',
+        badge: 'Interactive 3D Model + Environment',
+        is3D: true,
+        modelPath: './assets/icecrown.glb',
+        fallbackImg: './assets/icecrown.jpg',
+        shortDesc: 'Architectural environment recreation inspired by the Warcraft III: The Frozen Throne loading screen.',
+        description: 'An atmospheric 3D architectural environment recreating the iconic Icecrown Citadel from Warcraft III: The Frozen Throne. Built to capture towering gothic spires, jagged glacial cliffs, and cold mist depth.',
+        role: 'Environment Artist — Responsible for modular fortress blocking, glacial rock sculpting, scene composition, and cold atmospheric lighting.',
+        tools: 'Blender (Environment Modeling, Sculpting, Procedural Ice Shaders, Lighting)',
+        reflection: 'Reflects my core brand specialty in large-scale environmental storytelling—demonstrating to game studios how I translate iconic game art into readable, mood-driven 3D spaces.'
+      },
+      {
+        id: 'frostmourne',
+        title: 'Frostmourne: The Lich King’s Runeblade',
+        badge: 'Interactive 3D Model + Hero Prop',
+        is3D: true,
+        modelPath: './assets/frostmourne.glb',
+        fallbackImg: './assets/frostmourne.jpg',
+        shortDesc: 'Detailed hero-prop recreation of the legendary runeblade with sculpted hilt details and metallic shaders.',
+        description: 'A close-inspection hero prop model of the legendary runeblade Frostmourne inspired by Warcraft III. Focuses on sharp blade bevels, horned skull pommel and guard sculpting, weathered steel shaders, and subtle rune glow.',
+        role: '3D Prop Artist — Executed hard-surface blade modeling, sculpted organic skull motifs, metallic material setup, and dramatic studio lighting.',
+        tools: 'Blender (Hard-Surface Modeling, Sculpting, Shader Nodes, Lighting)',
+        reflection: 'Demonstrates my precision in hero-prop craftsmanship—essential for game studios seeking focal-point weapons and artifacts with strong silhouette and surface storytelling.'
+      },
+      {
+        id: 'gengar',
+        title: 'Gengar: Pokéball Materialization',
+        badge: 'Character + Volumetric Lighting',
+        is3D: false,
+        fallbackImg: './assets/gengar.jpg',
+        shortDesc: 'Stylized Pokémon-inspired scene capturing Gengar emerging from a Pokéball into its idle stance.',
+        description: 'A stylized character and lighting study inspired by the moment Gengar materializes out of a Pokéball—transitioning from a playful T-pose emergence into its signature mischievous stance, enveloped in volumetric mist and rim lighting.',
+        role: 'Sole 3D Artist — Modeled and posed the character, rigged the emergence transition, and designed the volumetric fog and purple-blue rim lighting.',
+        tools: 'Blender (Character Modeling, Posing, Volumetrics, Lighting & Compositing)',
+        reflection: 'Shows my range beyond dark-fantasy architecture—proving I can capture expressive character personality and stylized VFX atmosphere for game studios.'
+      },
+      {
+        id: 'kings-fell',
+        title: 'Where Kings Fell',
+        badge: 'Environmental Storytelling',
+        is3D: false,
+        fallbackImg: './assets/where-kings-fell.jpg',
+        shortDesc: 'Monumental ruins of weathered chess pieces crumbling across a desolate battlefield.',
+        description: 'An original environmental storytelling scene depicting colossal stone chess pieces fractured and crumbling across a quiet, ruined landscape—symbolizing fallen kingdoms and the weight of time.',
+        role: 'Concept & Environment Artist — Designed the scene layout, fractured stone geometry, terrain composition, and cinematic lighting.',
+        tools: 'Blender (Environment Design, Mesh Fracture/Ruins Detailing, Texturing, Lighting)',
+        reflection: 'Embodies my tagline "crafted with story"—using scale contrast, architectural decay, and framing to tell a complete narrative without words.'
+      },
+      {
+        id: 'graveyard',
+        title: 'The Awakening: Graveyard Rise',
+        badge: 'Mood & Atmospheric Environment',
+        is3D: false,
+        fallbackImg: './assets/graveyard.jpg',
+        shortDesc: 'Nocturnal graveyard environment centered on a hand reaching out from disturbed earth.',
+        description: 'A moody dark-fantasy graveyard scene anchored by an undead hand breaking through the soil, surrounded by weathered headstones, ground fog, and directional moonlight.',
+        role: 'Environment & Lighting Artist — Modeled the graveyard props, sculpted the focal hand and terrain displacement, and crafted the volumetric night lighting.',
+        tools: 'Blender (Organic & Prop Modeling, Terrain Sculpting, Volumetric Fog, Lighting)',
+        reflection: 'Highlights my strength in focal-point composition, tension, and nocturnal lighting—key skills for RPG, action, and fantasy game environments.'
+      }
+    ];
+
+    // =========================================================
+    // 2. MAIN DIORAMA SCENE SETUP (THREE.JS)
+    // =========================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#DCEEF2');
+    scene.fog = new THREE.Fog('#DCEEF2', 18, 42);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 8.5, 14.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.15;
+    controls.minDistance = 5;
+    controls.maxDistance = 22;
+    controls.target.set(0, 0.5, 0);
+
+    // Warm Golden-Hour Lighting
+    const hemiLight = new THREE.HemisphereLight('#FFFDF9', '#8C6D53', 1.15);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight('#FFF1D6', 1.9);
+    dirLight.position.set(8, 14, 9);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 35;
+    const d = 11;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    // Shared Low-Poly Materials
+    const matGrass = new THREE.MeshStandardMaterial({ color: '#74A867', flatShading: true, roughness: 0.85 });
+    const matRock = new THREE.MeshStandardMaterial({ color: '#9C8572', flatShading: true, roughness: 0.9 });
+    const matWood = new THREE.MeshStandardMaterial({ color: '#8C583A', flatShading: true, roughness: 0.8 });
+    const matRoof = new THREE.MeshStandardMaterial({ color: '#C46D45', flatShading: true, roughness: 0.75 });
+    const matCream = new THREE.MeshStandardMaterial({ color: '#FAF3E8', flatShading: true, roughness: 0.8 });
+    const matPine = new THREE.MeshStandardMaterial({ color: '#4B7A4E', flatShading: true, roughness: 0.85 });
+
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // Helper: Create Floating Island Base
+    function createFloatingIsland(x, y, z, radius, height) {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+
+      // Rocky underside cone
+      const rockGeo = new THREE.ConeGeometry(radius, height, 9);
+      rockGeo.rotateX(Math.PI);
+      const rock = new THREE.Mesh(rockGeo, matRock);
+      rock.position.y = -height / 2;
+      rock.castShadow = true;
+      rock.receiveShadow = true;
+      group.add(rock);
+
+      // Grass top cap
+      const grassGeo = new THREE.CylinderGeometry(radius * 1.02, radius * 0.98, 0.35, 9);
+      const grass = new THREE.Mesh(grassGeo, matGrass);
+      grass.position.y = 0.15;
+      grass.receiveShadow = true;
+      group.add(grass);
+
+      worldGroup.add(group);
+      return group;
+    }
+
+    // Helper: Low-Poly Pine Tree
+    function createTree(x, y, z, scale = 1) {
+      const tree = new THREE.Group();
+      tree.position.set(x, y, z);
+      tree.scale.setScalar(scale);
+
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.5, 6), matWood);
+      trunk.position.y = 0.25;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.8, 6), matPine);
+      c1.position.y = 0.75;
+      c1.castShadow = true;
+      tree.add(c1);
+
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.65, 6), matPine);
+      c2.position.y = 1.15;
+      c2.castShadow = true;
+      tree.add(c2);
+
+      worldGroup.add(tree);
+      return tree;
+    }
+
+    // Helper: Cozy House / Studio Building
+    function createBuilding(x, y, z, w, h, d, rotY = 0, roofColor = matRoof) {
+      const b = new THREE.Group();
+      b.position.set(x, y, z);
+      b.rotation.y = rotY;
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matCream);
+      body.position.y = h / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      b.add(body);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.78, h * 0.75, 4), roofColor);
+      roof.position.y = h + (h * 0.35);
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      b.add(roof);
+
+      worldGroup.add(b);
+      return b;
+    }
+
+    // Helper: Wooden Rope Bridge
+    function createBridge(start, end) {
+      const bridge = new THREE.Group();
+      const steps = 8;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const pos = new THREE.Vector3().lerpVectors(start, end, t);
+        pos.y -= Math.sin(t * Math.PI) * 0.18; // Slight sag
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.85), matWood);
+        plank.position.copy(pos);
+        plank.lookAt(end.x, pos.y, end.z);
+        plank.rotateY(Math.PI / 2);
+        plank.castShadow = true;
+        plank.receiveShadow = true;
+        bridge.add(plank);
+      }
+      worldGroup.add(bridge);
+    }
+
+    // =========================================================
+    // 3. BUILD THE 3 VILLAGES
+    // =========================================================
+    // Center/Top Island: MY WORKS GALLERY
+    createFloatingIsland(0, 0.6, -1.5, 3.2, 3.4);
+    createBuilding(-1.1, 0.9, -2.3, 1.3, 1.0, 1.1, 0.3);
+
+    // 5 Exhibit Pedestals representing the 5 Blender Projects
+    const pedestalCoords = [
+      [-0.8, 0.92, -0.7],
+      [0.0, 0.92, -0.4],
+      [0.8, 0.92, -0.7],
+      [-0.4, 0.92, -1.5],
+      [0.5, 0.92, -1.5]
+    ];
+    pedestalCoords.forEach(([px, py, pz], idx) => {
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.35, 8), matCream);
+      ped.position.set(px, py + 0.17, pz);
+      ped.castShadow = true;
+      worldGroup.add(ped);
+
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.16, 0),
+        new THREE.MeshStandardMaterial({ color: idx < 2 ? '#59C3C3' : '#E08E45', flatShading: true })
+      );
+      gem.position.set(px, py + 0.5, pz);
+      worldGroup.add(gem);
+    });
+    createTree(1.7, 0.9, -2.2, 1.05);
+    createTree(1.9, 0.9, -1.1, 0.85);
+    createTree(-1.9, 0.9, -1.2, 0.9);
+
+    // Left Island: ABOUT ME VILLAGE
+    createFloatingIsland(-4.4, -0.1, 1.2, 2.7, 3.0);
+    createBuilding(-4.9, 0.22, 0.6, 1.1, 0.85, 0.95, 0.5, matWood);
+    createBuilding(-3.8, 0.22, 0.2, 0.95, 0.75, 0.85, -0.3, matRoof);
+    createTree(-5.5, 0.22, 1.7, 1.0);
+    createTree(-3.4, 0.22, 2.1, 0.85);
+    createTree(-5.2, 0.22, -0.3, 0.9);
+
+    // Campfire in About Me Village
+    const fireLight = new THREE.PointLight('#FF8C3B', 2.2, 4.5);
+    fireLight.position.set(-4.3, 0.7, 1.5);
+    worldGroup.add(fireLight);
+    const flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.48, 5),
+      new THREE.MeshBasicMaterial({ color: '#FF9E44' })
+    );
+    flame.position.set(-4.3, 0.48, 1.5);
+    worldGroup.add(flame);
+
+    // Right Island: CONTACT POST OFFICE
+    createFloatingIsland(4.4, -0.1, 1.2, 2.6, 2.9);
+    createBuilding(4.5, 0.22, 0.5, 1.25, 0.95, 1.0, -0.4, matRoof);
+    const postbox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.45, 0.22),
+      new THREE.MeshStandardMaterial({ color: '#C94A38', flatShading: true })
+    );
+    postbox.position.set(3.7, 0.45, 1.2);
+    postbox.castShadow = true;
+    worldGroup.add(postbox);
+    createTree(5.3, 0.22, 1.5, 1.0);
+    createTree(3.6, 0.22, 2.0, 0.85);
+
+    // Connecting Rope Bridges
+    createBridge(new THREE.Vector3(-2.3, 0.35, 0.4), new THREE.Vector3(-1.6, 0.85, -0.3));
+    createBridge(new THREE.Vector3(2.3, 0.35, 0.4), new THREE.Vector3(1.6, 0.85, -0.3));
+
+    // =========================================================
+    // 4. ANIMATED WATERFALL & SPLASH PARTICLES
+    // =========================================================
+    const waterCanvas = document.createElement('canvas');
+    waterCanvas.width = 64;
+    waterCanvas.height = 64;
+    const wCtx = waterCanvas.getContext('2d');
+    wCtx.fillStyle = '#5CC6E8';
+    wCtx.fillRect(0, 0, 64, 64);
+    wCtx.fillStyle = '#E8F9FD';
+    wCtx.fillRect(10, 0, 6, 38);
+    wCtx.fillRect(30, 18, 8, 44);
+    wCtx.fillRect(48, 6, 5, 34);
+
+    const waterTex = new THREE.CanvasTexture(waterCanvas);
+    waterTex.wrapS = THREE.RepeatWrapping;
+    waterTex.wrapT = THREE.RepeatWrapping;
+
+    const waterfall = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 3.2),
+      new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.25 })
+    );
+    waterfall.position.set(-5.7, -1.2, 2.5);
+    waterfall.rotation.y = -0.65;
+    worldGroup.add(waterfall);
+
+    const splashCount = 14;
+    const splashGeo = new THREE.IcosahedronGeometry(1, 0);
+    const splashMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', flatShading: true });
+    const splashInst = new THREE.InstancedMesh(splashGeo, splashMat, splashCount);
+    worldGroup.add(splashInst);
+    const splashSeeds = Array.from({ length: splashCount }, (_, i) => ({
+      offset: i * 0.45,
+      x: (Math.random() - 0.5) * 0.7,
+      z: (Math.random() - 0.5) * 0.4
+    }));
+
+    // =========================================================
+    // 5. DRIFTING LOW-POLY CLOUDS
+    // =========================================================
+    const clouds = [];
+    const cloudMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', flatShading: true, roughness: 0.9 });
+    function spawnCloud(x, y, z, speed) {
+      const c = new THREE.Group();
+      c.position.set(x, y, z);
+      const p1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 0), cloudMat);
+      const p2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 0), cloudMat);
+      p2.position.set(0.48, -0.1, 0.08);
+      const p3 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 0), cloudMat);
+      p3.position.set(-0.46, -0.12, -0.05);
+      c.add(p1, p2, p3);
+      scene.add(c);
+      clouds.push({ mesh: c, baseY: y, speed });
+    }
+    spawnCloud(-7, 4.2, -3.5, 0.25);
+    spawnCloud(2, 4.8, -5.0, 0.18);
+    spawnCloud(6.5, 3.6, 2.2, 0.22);
+    spawnCloud(-2.5, 3.9, 3.8, 0.2);
+
+    // =========================================================
+    // 6. LITTLE LOW-POLY VILLAGERS WALKING ALONG PATHS
+    // =========================================================
+    const shirtColors = ['#E06D53', '#4E89AE', '#EDAE49', '#6B9080', '#9B5DE5'];
+    const villagers = [];
+
+    function createVillager(curve, speed, startT) {
+      const v = new THREE.Group();
+      const shirtColor = shirtColors[Math.floor(Math.random() * shirtColors.length)];
+
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.13, 0.28, 7),
+        new THREE.MeshStandardMaterial({ color: shirtColor, flatShading: true })
+      );
+      body.position.y = 0.22;
+      body.castShadow = true;
+
+      const head = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.11, 0),
+        new THREE.MeshStandardMaterial({ color: '#F4C7A1', flatShading: true })
+      );
+      head.position.y = 0.44;
+      head.castShadow = true;
+
+      v.add(body, head);
+      worldGroup.add(v);
+      villagers.push({ mesh: v, body, curve, speed, t: startT });
+    }
+
+    const aboutPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.8, 0.33, 1.1),
+      new THREE.Vector3(-4.0, 0.33, 1.8),
+      new THREE.Vector3(-3.3, 0.33, 1.1),
+      new THREE.Vector3(-4.1, 0.33, 0.7)
+    ], true);
+
+    const worksPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.2, 0.93, -0.3),
+      new THREE.Vector3(0.0, 0.93, 0.1),
+      new THREE.Vector3(1.2, 0.93, -0.3),
+      new THREE.Vector3(0.0, 0.93, -1.9)
+    ], true);
+
+    const contactPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(3.7, 0.33, 1.5),
+      new THREE.Vector3(4.6, 0.33, 1.8),
+      new THREE.Vector3(5.0, 0.33, 1.1),
+      new THREE.Vector3(4.0, 0.33, 0.9)
+    ], true);
+
+    createVillager(aboutPath, 0.08, 0.1);
+    createVillager(aboutPath, 0.07, 0.6);
+    createVillager(worksPath, 0.075, 0.2);
+    createVillager(worksPath, 0.065, 0.7);
+    createVillager(contactPath, 0.08, 0.3);
+    createVillager(contactPath, 0.07, 0.8);
+
+    // =========================================================
+    // 7. CAMERA NAVIGATION & INTERACTIVE DRAWER UI
+    // =========================================================
+    const CAMERA_VIEWS = {
+      explore: { pos: [0, 8.5, 14.5], target: [0, 0.5, 0] },
+      about:   { pos: [-4.4, 3.6, 5.8], target: [-4.4, 0.4, 1.0] },
+      works:   { pos: [0, 4.4, 3.6],   target: [0, 1.0, -1.4] },
+      contact: { pos: [4.4, 3.6, 5.8],  target: [4.4, 0.4, 1.0] }
+    };
+
+    let activeModalViewerCleanup = null;
+
+    window.focusZone = function(zone) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById(`nav-${zone}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const heroCard = document.getElementById('hero-card');
+      if (zone === 'explore') {
+        heroCard.classList.remove('hidden');
+        closeDrawer(false);
+      } else {
+        heroCard.classList.add('hidden');
+      }
+
+      const view = CAMERA_VIEWS[zone];
+      gsap.to(camera.position, {
+        x: view.pos[0],
+        y: view.pos[1],
+        z: view.pos[2],
+        duration: 1.1,
+        ease: 'power3.inOut'
+      });
+      gsap.to(controls.target, {
+        x: view.target[0],
+        y: view.target[1],
+        z: view.target[2],
+        duration: 1.1,
+        ease: 'power3.inOut'
+      });
+
+      if (zone !== 'explore') {
+        openDrawer(zone);
+      }
+    };
+
+    window.closeDrawer = function(returnToExplore = true) {
+      if (activeModalViewerCleanup) {
+        activeModalViewerCleanup();
+        activeModalViewerCleanup = null;
+      }
+      document.getElementById('modal-backdrop').classList.remove('open');
+      if (returnToExplore) {
+        window.focusZone('explore');
+      }
+    };
+
+    window.handleBackdropClick = function(e) {
+      if (e.target.id === 'modal-backdrop') {
+        window.closeDrawer(true);
+      }
+    };
+
+    function openDrawer(zone) {
+      if (activeModalViewerCleanup) {
+        activeModalViewerCleanup();
+        activeModalViewerCleanup = null;
+      }
+
+      const drawer = document.getElementById('drawer-content');
+      const backdrop = document.getElementById('modal-backdrop');
+
+      if (zone === 'about') {
+        drawer.innerHTML = `
+          <div class="drawer-header">
+            <div>
+              <h2>About Me</h2>
+              <div class="drawer-subtitle">Paul Genesis Tabjan • 3D Environment & Prop Artist</div>
+            </div>
+            <button class="close-btn" onclick="closeDrawer(true)" aria-label="Close">✕</button>
+          </div>
+
+          <div class="card-box">
+            <h3>Personal Statement & Creative Story</h3>
+            <p>Hi, I’m <strong>Paul Genesis Tabjan</strong>. I specialize in crafting atmospheric 3D environments, iconic game props, and character pieces in Blender. My passion for 3D began with the unforgettable game worlds and loading screens I grew up playing—moments where lighting, silhouette, and environmental decay told an entire story before a single line of dialogue appeared.</p>
+            <p>Today, I bring that same environmental storytelling to game-ready asset creation—helping indie and mid-sized game studios immerse players in rich, atmospheric worlds.</p>
+          </div>
+
+          <div class="card-box">
+            <h3>Brand Identity: Vision, Mission & Values</h3>
+            <p><strong>Vision:</strong> To build evocative 3D worlds and game assets where every silhouette, texture, and light beam communicates story.</p>
+            <p><strong>Mission:</strong> To serve game studios as a collaborative world-building partner—delivering cohesive Blender environments and hero props grounded in atmosphere and technical clarity.</p>
+            <p><strong>Core Values (<em>Kapwa</em> & Craft):</strong> While my 3D scenes often explore dramatic fantasy themes, this portfolio embodies warmth, hospitality, and clear navigation—inviting studios and collaborators into an approachable creative space.</p>
+            <div class="pill-group">
+              <span class="pill">Blender 3D Modeling</span>
+              <span class="pill">Environment Storytelling</span>
+              <span class="pill">Hero Prop Creation</span>
+              <span class="pill">Volumetric Lighting</span>
+              <span class="pill">Sculpting & Shaders</span>
+            </div>
+          </div>
+        `;
+      } else if (zone === 'works') {
+        renderProjectList();
+      } else if (zone === 'contact') {
+        drawer.innerHTML = `
+          <div class="drawer-header">
+            <div>
+              <h2>Contact Post Office</h2>
+              <div class="drawer-subtitle">Let’s build memorable game worlds together</div>
+            </div>
+            <button class="close-btn" onclick="closeDrawer(true)" aria-label="Close">✕</button>
+          </div>
+
+          <div class="card-box">
+            <h3>Studio Inquiries & Collaborations</h3>
+            <p>Looking for a 3D Environment or Prop Artist for your game project, stylized diorama, or asset pipeline? Send a message below or connect directly.</p>
+            <form class="contact-form" onsubmit="handleContactSubmit(event)">
+              <input type="text" placeholder="Your Name or Studio" required />
+              <input type="email" placeholder="Your Email Address" required />
+              <textarea rows="4" placeholder="Tell me about your project, environment brief, or role..." required></textarea>
+              <button type="submit" class="submit-btn">Send Message via Post Office</button>
+            </form>
+            <p id="contact-status" style="margin-top:10px; font-weight:600; color:var(--brand-sage);"></p>
+          </div>
+        `;
+      }
+
+      backdrop.classList.add('open');
+    }
+
+    window.renderProjectList = function() {
+      if (activeModalViewerCleanup) {
+        activeModalViewerCleanup();
+        activeModalViewerCleanup = null;
+      }
+      const drawer = document.getElementById('drawer-content');
+      drawer.innerHTML = `
+        <div class="drawer-header">
+          <div>
+            <h2>My Works Gallery</h2>
+            <div class="drawer-subtitle">5 Selected Blender Environments, Props & Character Studies</div>
+          </div>
+          <button class="close-btn" onclick="closeDrawer(true)" aria-label="Close">✕</button>
+        </div>
+
+        <div class="project-grid">
+          ${PROJECTS.map((p, idx) => `
+            <div class="project-item" onclick="openProjectDetail(${idx})">
+              <div>
+                <span class="project-badge ${p.is3D ? 'interactive-3d' : ''}">${p.badge}</span>
+                <h4>${p.title}</h4>
+                <p>${p.shortDesc}</p>
+              </div>
+              <div class="arrow-chip">${p.is3D ? 'Inspect 3D →' : 'View →'}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    };
+
+    window.openProjectDetail = function(index) {
+      const p = PROJECTS[index];
+      const drawer = document.getElementById('drawer-content');
+
+      drawer.innerHTML = `
+        <button class="back-btn" onclick="renderProjectList()">← Back to All 5 Works</button>
+        <div class="drawer-header">
+          <div>
+            <h2>${p.title}</h2>
+            <div class="drawer-subtitle">${p.badge}</div>
+          </div>
+          <button class="close-btn" onclick="closeDrawer(true)" aria-label="Close">✕</button>
+        </div>
+
+        <div class="media-stage" id="project-media-stage">
+          <img src="${p.fallbackImg}" alt="${p.title}" onerror="this.style.display='none'; document.getElementById('media-placeholder').style.display='flex';" />
+          <div id="media-placeholder" style="display:none; flex-direction:column; align-items:center; text-align:center; padding:20px; color:#FAF3E8;">
+            <strong style="font-family:'Fraunces',serif; font-size:1.1rem; margin-bottom:6px;">${p.title}</strong>
+            <span style="font-size:0.8rem; opacity:0.8;">Place <code>${p.is3D ? p.modelPath : p.fallbackImg}</code> in your assets folder to display live.</span>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3>Project Overview</h3>
+          <p>${p.description}</p>
+
+          <div class="spec-block">
+            <div class="spec-label">My Role & Contribution</div>
+            <p>${p.role}</p>
+          </div>
+
+          <div class="spec-block">
+            <div class="spec-label">Tools & Technologies Used</div>
+            <p>${p.tools}</p>
+          </div>
+
+          <div class="spec-block">
+            <div class="spec-label">Brand Alignment Reflection</div>
+            <p>${p.reflection}</p>
+          </div>
+        </div>
+      `;
+
+      if (p.is3D) {
+        initModal3DViewer(p.modelPath);
+      }
+    };
+
+    function initModal3DViewer(modelUrl) {
+      const stage = document.getElementById('project-media-stage');
+
+      // Draco-enabled GLTF Loader for compressed Blender .glb exports
+      const dracoLoader = new DRACOLoader();
+      dracoLoader.setDecoderPath('https://unpkg.com/three@0.160.0/examples/jsm/libs/draco/');
+
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(dracoLoader);
+
+      loader.load(
+        modelUrl,
+        (gltf) => {
+          stage.innerHTML = `
+            <span class="viewer-hint">Interactive 3D • Drag to Rotate • Scroll to Zoom</span>
+            <div class="viewer-controls">
+              <button class="viewer-btn" id="toggle-wire-btn">Toggle Wireframe</button>
+            </div>
+          `;
+
+          const mScene = new THREE.Scene();
+          mScene.background = new THREE.Color('#1B222C');
+
+          const mCam = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 100);
+          const mRenderer = new THREE.WebGLRenderer({ antialias: true });
+          mRenderer.setSize(stage.clientWidth, stage.clientHeight);
+          mRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          stage.appendChild(mRenderer.domElement);
+
+          const mControls = new OrbitControls(mCam, mRenderer.domElement);
+          mControls.enableDamping = true;
+          mControls.autoRotate = true;
+          mControls.autoRotateSpeed = 1.6;
+
+          mScene.add(new THREE.HemisphereLight('#ffffff', '#445566', 1.4));
+          const keyLight = new THREE.DirectionalLight('#cce6ff', 2.2);
+          keyLight.position.set(5, 8, 6);
+          mScene.add(keyLight);
+
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const center = box.getCenter(new THREE.Vector3());
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 2.6 / maxDim;
+          model.scale.setScalar(scale);
+          model.position.sub(center.multiplyScalar(scale));
+          mScene.add(model);
+
+          mCam.position.set(0, 1.2, 4.2);
+
+          let wireframe = false;
+          document.getElementById('toggle-wire-btn').onclick = () => {
+            wireframe = !wireframe;
+            model.traverse((child) => {
+              if (child.isMesh && child.material) {
+                child.material.wireframe = wireframe;
+              }
+            });
+          };
+
+          let animId;
+          function animateModal() {
+            animId = requestAnimationFrame(animateModal);
+            mControls.update();
+            mRenderer.render(mScene, mCam);
+          }
+          animateModal();
+
+          activeModalViewerCleanup = () => {
+            cancelAnimationFrame(animId);
+            dracoLoader.dispose();
+            mRenderer.dispose();
+          };
+        },
+        undefined,
+        () => {
+          dracoLoader.dispose();
+        }
+      );
+    }
+
+    window.handleContactSubmit = function(e) {
+      e.preventDefault();
+      document.getElementById('contact-status').textContent =
+        'Thank you! Your message has been dispatched from the Contact Post Office.';
+      e.target.reset();
+    };
+
+    // =========================================================
+    // 8. PROJECT 3D VILLAGE LABELS ONTO 2D SCREEN
+    // =========================================================
+    const labelAnchors = [
+      { el: document.getElementById('label-about'), pos: new THREE.Vector3(-4.4, 1.7, 0.6) },
+      { el: document.getElementById('label-works'), pos: new THREE.Vector3(0.0, 2.4, -1.6) },
+      { el: document.getElementById('label-contact'), pos: new THREE.Vector3(4.4, 1.7, 0.6) }
+    ];
+
+    function updateLabels() {
+      labelAnchors.forEach(({ el, pos }) => {
+        const projected = pos.clone().project(camera);
+        const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      });
+    }
+
+    // =========================================================
+    // 9. MAIN ANIMATION LOOP
+    // =========================================================
+    const clock = new THREE.Clock();
+    const dummy = new THREE.Object3D();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      worldGroup.position.y = Math.sin(elapsed * 0.9) * 0.08;
+
+      fireLight.intensity = 2.0 + Math.sin(elapsed * 14) * 0.35;
+      flame.scale.y = 1 + Math.sin(elapsed * 16) * 0.15;
+
+      waterTex.offset.y -= delta * 1.4;
+      splashSeeds.forEach((s, i) => {
+        const cycle = (elapsed * 1.7 + s.offset) % 1;
+        dummy.position.set(
+          -5.7 + s.x,
+          -2.7 + Math.sin(cycle * Math.PI) * 0.32,
+          2.5 + s.z + cycle * 0.25
+        );
+        const sc = Math.max(Math.sin(cycle * Math.PI) * 0.13, 0.001);
+        dummy.scale.setScalar(sc);
+        dummy.updateMatrix();
+        splashInst.setMatrixAt(i, dummy.matrix);
+      });
+      splashInst.instanceMatrix.needsUpdate = true;
+
+      clouds.forEach((c) => {
+        c.mesh.position.x += delta * c.speed;
+        c.mesh.position.y = c.baseY + Math.sin(elapsed + c.mesh.position.x) * 0.1;
+        if (c.mesh.position.x > 10) c.mesh.position.x = -10;
+      });
+
+      villagers.forEach((v) => {
+        v.t = (v.t + delta * v.speed) % 1;
+        const pt = v.curve.getPointAt(v.t);
+        const lookPt = v.curve.getPointAt((v.t + 0.02) % 1);
+        v.mesh.position.copy(pt);
+        v.mesh.lookAt(lookPt.x, pt.y, lookPt.z);
+        v.body.position.y = 0.22 + Math.abs(Math.sin(elapsed * 10 + v.t * 20)) * 0.035;
+      });
+
+      controls.update();
+      updateLabels();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
